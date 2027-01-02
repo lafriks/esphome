@@ -99,6 +99,26 @@ api:
             temperature: !lambda return temperature;
             label: !lambda return label;
 
+    # Countdown runs on the device, so Home Assistant only needs to call this
+    # once when a timer starts (same name restarts it).
+    - action: start_timer
+      variables:
+        name: string
+        duration: int
+        icon: string
+        show_progress: bool
+      then:
+        - lambda: |-
+            const std::string ic = icon.empty() ? "home_assistant" : icon.str();
+            id(rgb8x32)->timer_screen(ic + "|" + name.str(), duration, 1, 10, true, show_progress, 0, 0, 0);
+
+    - action: cancel_timer
+      variables:
+        name: string
+      then:
+        - lambda: |-
+            id(rgb8x32)->del_screen("timer|" + name.str(), 28);
+
 #####
 # battery_pin: GPIO34
 # ldr_pin: GPIO35
@@ -581,6 +601,7 @@ font:
 
 pixel_clock:
   id: rgb8x32
+  timer_screen: true
   advanced_clock: false
   show_seconds: false
   icons2html: false
@@ -683,6 +704,15 @@ pixel_clock:
       lameid: 15618
     - id: weather_cloudy_night
       lameid: 12195
+
+  on_timer_finished:
+    then:
+      - homeassistant.event:
+          event: esphome.ulanzi_timer_finished
+          data_template:
+            name: "{{ name }}"
+          variables:
+            name: !lambda return icon;
 
   on_start_running:
     then:
