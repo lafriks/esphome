@@ -30,6 +30,12 @@ esp32:
     version: recommended
     advanced:
       ignore_efuse_custom_mac: true
+    sdkconfig_options:
+      # No PSRAM and BLE proxy running: keep TLS (firmware update checks)
+      # from needing big permanent buffers in fragmented internal RAM.
+      CONFIG_MBEDTLS_DYNAMIC_BUFFER: "y"
+      CONFIG_MBEDTLS_DYNAMIC_FREE_CONFIG_DATA: "y"
+      CONFIG_MBEDTLS_DYNAMIC_FREE_CA_CERT: "y"
 
 preferences:
   flash_write_interval: 1min
@@ -184,6 +190,22 @@ display:
       id(rgb8x32)->draw();
 
 interval:
+  # Update checks over TLS fail once heap fragmentation leaves no large free
+  # block, and only a reboot recovers. Restart while the clock is idle.
+  - id: heap_fragmentation_guard
+    interval: 1h
+    then:
+      - if:
+          condition:
+            lambda: |-
+              return millis() > 600000 && wifi::global_wifi_component->is_connected() &&
+                     heap_caps_get_largest_free_block(MALLOC_CAP_8BIT) < 32768;
+          then:
+            - logger.log:
+                level: WARN
+                format: "Largest free heap block too small for TLS, restarting"
+            - lambda: App.safe_reboot();
+
   - id: wifi_alarm_blink
     interval: 500ms
     then:
