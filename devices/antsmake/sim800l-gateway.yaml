@@ -30,6 +30,10 @@ esp32:
   board: esp32dev
   framework:
     type: esp-idf
+    sdkconfig_options:
+      # The SIM800L's ~2 A TX bursts dip the 3.3 V rail on USB power and trip
+      # the brownout reset; the ESP32 itself rides through the short dips.
+      CONFIG_ESP_BROWNOUT_DET: "n"
 
 # ESP32-WROVER-B has 8MB PSRAM on board.
 psram:
