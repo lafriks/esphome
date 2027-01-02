@@ -9,10 +9,10 @@ packages:
 external_components:
   - source:
       type: git
-      url: https://github.com/lubeda/EspHoMaTriXv2
-      ref: 2026.9.1
+      url: https://github.com/andrewjswan/pixel-clock
+      ref: v1.5.1
     refresh: 60s
-    components: [ehmtxv2]
+    components: [pixel_clock]
 
 esphome:
   on_boot:
@@ -27,9 +27,7 @@ esp32:
   partitions: partitions.csv
   framework:
     type: esp-idf
-    # ESPHome 2026.12 defaults to ESP-IDF 6, after which the display stayed
-    # blank; 5.5.6 is the version used by the last working release.
-    version: 5.5.6
+    version: recommended
     advanced:
       ignore_efuse_custom_mac: true
     sdkconfig_options:
@@ -163,15 +161,15 @@ light:
     pin: GPIO32
     num_leds: 256
     color_correct: [30%, 30%, 30%]
-    name: Light
+    internal: true
     max_refresh_rate: 16ms
-    restore_mode: ALWAYS_OFF
-    on_turn_on:
-      lambda: |-
-        id(ehmtx_display)->set_enabled(false);
-    on_turn_off:
-      lambda: |-
-        id(ehmtx_display)->set_enabled(true);
+    # ESPHome 2026.12+ needs the light to be on for the display to draw.
+    initial_state:
+      state: ON
+      brightness: 100%
+      red: 0%
+      green: 0%
+      blue: 0%
 
 display:
   - platform: addressable_light
@@ -581,7 +579,7 @@ font:
     glyphs: |-
       !?"%()+*=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnÖÄÜöäüopqrstuvwxyz@<>ß§€/ĀČĒĢĪĶĻŅŠŪŽāčēģīķļņšūž
 
-ehmtxv2:
+pixel_clock:
   id: rgb8x32
   advanced_clock: false
   show_seconds: false
