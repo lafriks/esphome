@@ -10,7 +10,7 @@ external_components:
   - source:
       type: git
       url: https://github.com/lubeda/EspHoMaTriXv2
-      ref: 2026.7.1
+      ref: 2026.9.1
     refresh: 60s
     components: [ehmtxv2]
 
@@ -27,7 +27,9 @@ esp32:
   partitions: partitions.csv
   framework:
     type: esp-idf
-    version: recommended
+    # ESPHome 2026.12 defaults to ESP-IDF 6, after which the display stayed
+    # blank; 5.5.6 is the version used by the last working release.
+    version: 5.5.6
     advanced:
       ignore_efuse_custom_mac: true
     sdkconfig_options:
